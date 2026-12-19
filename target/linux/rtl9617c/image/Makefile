@@ -134,4 +134,21 @@ define Device/generic_x67s_rtl9615c
 endef
 TARGET_DEVICES += generic_x67s_rtl9615c
 
+define Device/vsol_v2905h
+  DEVICE_VENDOR := VSOL
+  DEVICE_MODEL := V2905H
+  DEVICE_VARIANT := 10GE + 4GE
+  SUPPORTED_DEVICES := vsol,v2905h
+  DEVICE_DTS := rtl9617c-vsol-v2905h
+  DEVICE_PACKAGES := $(RTL9617C_COMMON_PACKAGES) \
+	luci luci-theme-argon luci-app-argon-config \
+	luci-app-rtl9617c-pon luci-app-rtl9617c-pe luci-app-rtl9617c-qos-v2 \
+	luci-i18n-base-zh-cn luci-i18n-firewall-zh-cn \
+	luci-i18n-package-manager-zh-cn luci-i18n-argon-config-zh-cn \
+	luci-i18n-rtl9617c-pon-zh-cn luci-i18n-rtl9617c-pe-zh-cn \
+	luci-i18n-rtl9617c-qos-v2-zh-cn \
+	rtl826x-firmware
+endef
+TARGET_DEVICES += vsol_v2905h
+
 $(eval $(call BuildImage))

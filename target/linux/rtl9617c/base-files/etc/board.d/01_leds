@@ -45,6 +45,15 @@ tianyi,tyfca1-2p5g)
     ucidef_set_led_netdev "lan1" "LAN1" "LED_EPHY0" "lan1"
     ucidef_set_led_netdev "lan2" "LAN2" "LED_EPHY1" "lan2"
 	;;
+vsol,v2905h)
+    # Panel order: LAN1 is the 10G jack (its lamp is driven by the RTL8261N
+    # LED engine), LAN2..LAN5 are GE switch ports 0..3 = LED_EPHY0..3.
+    ucidef_set_led_netdev "wan" "WAN" "LED_PPP_G" "pppoe-wan" "link"
+    ucidef_set_led_netdev "lan2" "LAN2" "LED_EPHY0" "lan2"
+    ucidef_set_led_netdev "lan3" "LAN3" "LED_EPHY1" "lan3"
+    ucidef_set_led_netdev "lan4" "LAN4" "LED_EPHY2" "lan4"
+    ucidef_set_led_netdev "lan5" "LAN5" "LED_EPHY3" "lan5"
+	;;
 generic,x67s-rtl9615c)
     ucidef_set_led_netdev "wan" "WAN" "LED_PPP_G" "pppoe-wan" "link"
     # LAN1 (10G) lamp is driven directly by the RTL8261N PHY;

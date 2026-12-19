@@ -24,6 +24,10 @@ rtl9617c_setup_interfaces()
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "pon0"
 		;;
 	tianyi,tyfca1-2p5g|\
+	vsol,v2905h)
+		# Panel order: lan1 is the 10G jack, lan2..lan5 the GE jacks.
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4 lan5" "pon0"
+		;;
 	generic,x67s-rtl9615c)
 		ucidef_set_interfaces_lan_wan "lan1 lan2" "pon0"
 		;;
