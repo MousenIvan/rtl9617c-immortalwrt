@@ -392,14 +392,18 @@
 			};
 
 			/*
-			 * 0x7cc0000 is the whole rest of the stock 128 MiB die
-			 * (0x8000000 - 0x340000), the same figure the U-Boot
-			 * MTDPART_SIZ_FULL probe yields. A 256 MiB die needs
-			 * 0xfcc0000 here as well as in U-Boot.
+			 * The flash is a 256 MiB W25N02KV (0x10000000), not a
+			 * 128 MiB die: the stock mtdparts only claimed
+			 * 0x7cc0000, but U-Boot MTDPART_SIZ_FULL spans the
+			 * whole chip, 0x10000000 - 0x340000 = 0xfcc0000
+			 * (2022 PEBs). The UBI device is formatted and driven
+			 * by U-Boot on those 2022 PEBs, so the kernel partition
+			 * must match exactly, otherwise UBI attach fails with
+			 * "the layout volume was not found".
 			 */
 			ubi_partition: partition@340000 {
 				label = "ubi_device";
-				reg = <0x340000 0x7cc0000>;
+				reg = <0x340000 0xfcc0000>;
 				compatible = "linux,ubi";
 
 				volumes {
