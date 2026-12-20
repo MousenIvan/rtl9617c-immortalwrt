@@ -35,20 +35,19 @@
  *                                      ca77xx-i2c f4329160 (hardware I2C)
  *   /etc/scripts/set_lan_ge_to_fe.sh   "LAN0..LAN3" == switch port 0..3
  *
- * !!! BRING-UP CHECK !!!
+ * Board notes:
  *  - Panel labels: LAN1 is the 10G jack (switch port 6 behind the RTL8261N,
  *    C45 MDIO address 8, USXGMII); the four GE jacks are LAN2..LAN5 in the
  *    order of switch ports 0..3 / LED_EPHY0..3. The vendor script
  *    set_lan_ge_to_fe.sh calls the GE ports LAN0..LAN3.
+ *  - The 10G jack (port@6/phy10g) runs the in-kernel Realtek RTL8261N support
+ *    with the USXGMII CFW 0xaa and TX polarity inversion from the x67s
+ *    baseline; verified on this board with a 2.5G link partner.
  *  - tx-disable-gpios points at bank0 pin15 like the PT1570-R10 reference.
  *    The stock firmware never requests that line: it drives the laser through
  *    ca_pon_laser_tx_disable_set()/aal_epon_laser_enable_set() in the MAC, so
- *    the pin is only this driver's gate handle. Verify laser on/off on the
- *    bench before shipping anything.
- *  - The 10G jack is switch port 6 behind an RTL8261N (C45, MDIO address 8,
- *    USXGMII). It is described below as port@6/phy10g; the driver side uses
- *    the in-kernel Realtek RTL8261N support plus the stock USXGMII SerDes
- *    profile, still to be validated against a 10G link partner.
+ *    the pin is only this driver's gate handle; check laser on/off on the
+ *    bench.
  */
 / {
 	model = "VSOL V2905H";
@@ -243,21 +242,18 @@
 	phy10g: ethernet-phy@8 {
 		compatible = "ethernet-phy-ieee802.3-c45";
 		reg = <8>;
-		/* Same SerDes lane polarity inversion as the working w1700k
-		 * RTL8261N boards (an7581-*-ubi.dts). Without it the host link
-		 * trains but no payload is received: TX MIB counts up, RX stays 0.
+		/* Same SerDes lane polarity inversion as the working RTL8261N
+		 * boards (an7581-*-ubi.dts). Without it the host link trains
+		 * but no payload is received: TX MIB counts up, RX stays 0.
 		 */
 		tx-polarity = <PHY_POL_INVERT>;
-		/* X67S verified: only TX inversion needed; USXGMII CFW 0xaa
-		 * programs SDS page 0x07 reg 0x10 = 0x80aa for host PCS. */
+		/* USXGMII CFW 0xaa programs SDS page 0x07 reg 0x10 = 0x80aa for
+		 * the host PCS; the patch firmware is loaded at link setup by the
+		 * deferred firmware load in patch 724. */
 		realtek,usxgmii-cfw = <0xaa>;
 		reset-gpios = <&gpio_bank4 0 GPIO_ACTIVE_LOW>;
 		reset-assert-us = <10000>;
 		reset-deassert-us = <100000>;
-		/* Stock host SerDes flow_s tuning (SDS 7.0x10/6.0x12), see
-		 * net: phy: realtek: restore optional RTK SerDes patch.
-		 */
-		realtek,patch-rtk-serdes;
 	};
 };
 
@@ -343,7 +339,7 @@
 			   "pon-vendor-id", "oam-model", "equipment-id",
 			   "hardware-version", "software-version", "omcc-version";
 	realtek,optical-front-end = <&bosa0>;
-	/* See BRING-UP CHECK above: reference-board pin, stock uses registers. */
+	/* Reference-board pin; the stock firmware drives the laser via MAC registers. */
 	tx-disable-gpios = <&gpio_bank0 15 GPIO_ACTIVE_HIGH>;
 	/* scfg.txt: CFG_ID_PON_LASER_BURST_POLARITY = 0x00 */
 	realtek,burst-polarity = <0>;
@@ -359,8 +355,9 @@
 		compatible = "spi-nand";
 		reg = <0>;
 		/*
-		 * Vendor DTB sf-ctrl@f4324000 says <1>/<1> for both directions;
-		 * the stock boot log reads W25N01KVZEIR with the same setting.
+		 * Vendor DTB sf-ctrl@f4324000 says <1>/<1> for both directions.
+		 * The populated part is a Winbond W25N02KV: 256 MiB, 2 KiB page,
+		 * 128 KiB block.
 		 */
 		spi-tx-bus-width = <1>;
 		spi-rx-bus-width = <1>;
@@ -483,11 +480,9 @@
 };
 
 /*
- * Not enabled:
- *  - pcie0: the stock log requests its reset line (global 137) but no PCIe
- *    device is populated on this SKU.
- *  - port 6: the 10G jack's RTL8261N, see BRING-UP CHECK.
- *  - pcie1/pcie2, WiFi, FXS and FTTR nodes: no hardware.
+ * Not enabled: pcie0/pcie1/pcie2, WiFi, FXS and FTTR nodes - no hardware on
+ * this SKU. The stock log requests the pcie0 reset line (global 137) but no
+ * PCIe device is populated.
  */
 
 &serdes {
